@@ -1,11 +1,15 @@
 mod analyzer;
 mod git;
+mod linter;
 
 use analyzer::{analyze_diff, render_pr_markdown};
 use clap::{Parser, Subcommand};
 use colored::*;
 use git::{get_current_branch, get_diff, parse_unified_diff, run_git_commit};
+use linter::lint_commit_message;
+use std::fs;
 use std::io::{self, Read};
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 #[derive(Parser)]
@@ -72,6 +76,24 @@ enum Commands {
         /// Analyze a specific git revision range
         #[arg(short, long)]
         range: Option<String>,
+    },
+
+    /// Validate a commit message against Conventional Commits 1.0.0
+    Lint {
+        /// Commit message string to validate
+        message: Option<String>,
+
+        /// Read commit message from a file (e.g. .git/COMMIT_EDITMSG in a commit-msg hook)
+        #[arg(short, long)]
+        file: Option<PathBuf>,
+
+        /// Maximum recommended header length
+        #[arg(long, default_value_t = 72)]
+        max_length: usize,
+
+        /// Output machine-readable JSON
+        #[arg(long)]
+        json: bool,
     },
 }
 
@@ -210,6 +232,71 @@ fn main() -> ExitCode {
             }
 
             ExitCode::SUCCESS
+        }
+
+        Commands::Lint {
+            message,
+            file,
+            max_length,
+            json,
+        } => {
+            let raw = if let Some(path) = file {
+                match fs::read_to_string(&path) {
+                    Ok(content) => content,
+                    Err(e) => {
+                        eprintln!(
+                            "{} Failed to read '{}': {}",
+                            "error:".red().bold(),
+                            path.display(),
+                            e
+                        );
+                        return ExitCode::from(2);
+                    }
+                }
+            } else if let Some(msg) = message {
+                msg
+            } else {
+                let mut buf = String::new();
+                if let Err(e) = io::stdin().read_to_string(&mut buf) {
+                    eprintln!("{} Failed to read stdin: {}", "error:".red().bold(), e);
+                    return ExitCode::from(2);
+                }
+                buf
+            };
+
+            let result = lint_commit_message(&raw, max_length);
+            if json {
+                if let Ok(text) = serde_json::to_string_pretty(&result) {
+                    println!("{}", text);
+                }
+            } else if result.valid {
+                println!(
+                    "{} Valid Conventional Commit: {}",
+                    "✔".green().bold(),
+                    result.header
+                );
+                for warn in &result.warnings {
+                    println!("  {} {}", "WARN".yellow().bold(), warn);
+                }
+            } else {
+                println!(
+                    "{} Invalid commit message: {}",
+                    "✖".red().bold(),
+                    result.header
+                );
+                for err in &result.errors {
+                    println!("  {} {}", "ERROR".red().bold(), err);
+                }
+                for warn in &result.warnings {
+                    println!("  {} {}", "WARN".yellow().bold(), warn);
+                }
+            }
+
+            if result.valid {
+                ExitCode::SUCCESS
+            } else {
+                ExitCode::from(1)
+            }
         }
     }
 }
