@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="450" viewBox="0 0 880 450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect width="880" height="450" rx="14" fill="url(#bg)"/>
+  <g filter="url(#shadow)">
+    <rect x="24" y="20" width="832" height="410" rx="12" fill="#0d1117" stroke="#30363d" stroke-width="1.2"/>
+    <rect x="24" y="20" width="832" height="36" rx="12" fill="#161b22"/>
+    <rect x="24" y="44" width="832" height="12" fill="#161b22"/>
+    <circle cx="48" cy="38" r="6" fill="#ff5f56"/>
+    <circle cx="68" cy="38" r="6" fill="#ffbd2e"/>
+    <circle cx="88" cy="38" r="6" fill="#27c93f"/>
+    <text x="440" y="43" text-anchor="middle" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">git-sage — Conventional Commit &amp; PR Summarizer</text>
+  </g>
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">
+    <text x="44" y="84" fill="#58a6ff">$</text>
+    <text x="60" y="84" fill="#e6edf3">git-sage commit</text>
+    <text x="44" y="110" fill="#3fb950" font-weight="bold">feat(auth): implement new functionality in auth (2 files)</text>
+    <text x="44" y="138" fill="#c9d1d9">- Add `src/auth/jwt.rs` (sign_token, verify_token; +64/-0)</text>
+    <text x="44" y="160" fill="#c9d1d9">- Update `tests/auth_test.rs` (test_token_roundtrip; +28/-3)</text>
+
+    <text x="44" y="202" fill="#58a6ff">$</text>
+    <text x="60" y="202" fill="#e6edf3">git-sage pr --range main..HEAD</text>
+    <text x="44" y="228" fill="#79c0ff" font-weight="bold"># feat(auth): implement new functionality in auth (2 files)</text>
+    <text x="44" y="254" fill="#8b949e">**Branch:** `feat/jwt-auth`</text>
+    <text x="44" y="276" fill="#8b949e">**Diff Stats:** 2 file(s) changed, `+92 / -3` lines</text>
+    <text x="44" y="306" fill="#d2a8ff" font-weight="bold">## Changes by Category</text>
+    <text x="44" y="330" fill="#ffa657">### Core Code</text>
+    <text x="44" y="352" fill="#c9d1d9">- Add `src/auth/jwt.rs` (sign_token, verify_token; +64/-0)</text>
+    <text x="44" y="376" fill="#ffa657">### Tests</text>
+    <text x="44" y="398" fill="#c9d1d9">- Update `tests/auth_test.rs` (test_token_roundtrip; +28/-3)</text>
+  </g>
+</svg>

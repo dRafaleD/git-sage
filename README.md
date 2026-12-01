@@ -1,24 +1,42 @@
 # git-sage
 
+[![CI](https://github.com/dRafaleD/git-sage/actions/workflows/ci.yml/badge.svg)](https://github.com/dRafaleD/git-sage/actions/workflows/ci.yml)
+[![Rust](https://img.shields.io/badge/rust-2021-orange.svg)](https://www.rust-lang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A lightweight, offline-first Rust CLI that analyzes local `git diff` output to generate **Conventional Commits** messages, **Pull Request** Markdown summaries, and categorized change statistics.
+
+![git-sage demo](assets/demo.svg)
 
 ## Features
 
 - **Conventional Commits inference:** Automatically detects commit type (`feat`, `fix`, `docs`, `test`, `ci`, `build`, `refactor`, `chore`), scope, and potential `BREAKING CHANGE`s
-- **Symbol extraction:** Identifies added/updated functions and structs right from diff hunks
-- **PR summary generator:** Produces structured Markdown PR descriptions with diff stats, categorized changes, and a test checklist
+- **Symbol extraction:** Identifies added/updated functions and structs directly from diff hunks
+- **PR summary generator:** Produces structured Markdown Pull Request descriptions with diff stats, categorized changes, and a test checklist
 - **Direct commit support:** Optionally apply the generated commit message with `--apply`
-- **Machine-readable output:** `--json` flag for integrating into scripts or editor plugins
+- **Pipe & automation friendly:** Supports `--stdin` for piped diffs and `--json` for machine-readable output
+
+## Installation
+
+```bash
+cargo install --git https://github.com/dRafaleD/git-sage
+```
+
+Or build locally:
+
+```bash
+git clone https://github.com/dRafaleD/git-sage.git
+cd git-sage
+cargo build --release
+```
 
 ## Usage
 
 ```bash
-cargo build --release
-
 # Analyze staged changes and print a Conventional Commit message
 git-sage commit
 
-# Analyze unstaged changes
+# Analyze unstaged working tree changes
 git-sage commit --unstaged
 
 # Analyze staged changes and commit immediately
@@ -34,10 +52,6 @@ git-sage stats --unstaged
 git diff HEAD~1 | git-sage commit --stdin
 ```
 
-## Example Output
+## License
 
-```text
-feat(auth): add src/auth/jwt.rs
-
-- Add `src/auth/jwt.rs` (sign_token, verify_token; +42/-0)
-```
+This project is licensed under the [MIT License](LICENSE).
