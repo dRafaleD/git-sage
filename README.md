@@ -50,6 +50,13 @@ git-sage stats --unstaged
 
 # Pipe any unified diff via stdin
 git diff HEAD~1 | git-sage commit --stdin
+
+# Lint a commit message (or use as a git commit-msg hook)
+git-sage lint "feat(auth): add refresh tokens"
+git-sage lint --file .git/COMMIT_EDITMSG
+
+# Generate a categorized Markdown CHANGELOG from git history
+git-sage changelog --limit 30 --title "v0.2.0"
 ```
 
 ## License

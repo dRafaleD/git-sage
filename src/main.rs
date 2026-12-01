@@ -1,8 +1,10 @@
 mod analyzer;
+mod changelog;
 mod git;
 mod linter;
 
 use analyzer::{analyze_diff, render_pr_markdown};
+use changelog::{read_git_log, render_changelog};
 use clap::{Parser, Subcommand};
 use colored::*;
 use git::{get_current_branch, get_diff, parse_unified_diff, run_git_commit};
@@ -94,6 +96,21 @@ enum Commands {
         /// Output machine-readable JSON
         #[arg(long)]
         json: bool,
+    },
+
+    /// Generate a Markdown CHANGELOG section from git log history
+    Changelog {
+        /// Optional git revision range (e.g. v0.1.0..HEAD)
+        #[arg(short, long)]
+        range: Option<String>,
+
+        /// Maximum number of commits to include
+        #[arg(short = 'n', long, default_value_t = 50)]
+        limit: usize,
+
+        /// Heading title for the changelog section
+        #[arg(short, long, default_value = "Unreleased")]
+        title: String,
     },
 }
 
@@ -298,5 +315,24 @@ fn main() -> ExitCode {
                 ExitCode::from(1)
             }
         }
+
+        Commands::Changelog {
+            range,
+            limit,
+            title,
+        } => match read_git_log(range.as_deref(), limit) {
+            Ok(records) if records.is_empty() => {
+                eprintln!("{}", "No commits found in the requested range.".yellow());
+                ExitCode::from(1)
+            }
+            Ok(records) => {
+                print!("{}", render_changelog(&records, &title));
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("{} {}", "error:".red().bold(), e);
+                ExitCode::from(2)
+            }
+        },
     }
 }
